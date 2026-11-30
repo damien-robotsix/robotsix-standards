@@ -4341,9 +4341,19 @@ fleet's posture against each Source level:</p>
   every dependency is referenced by an immutable commit SHA.</li>
 <li><strong>Source L2 (history &amp; provenance):</strong> gap — SLSA Source L2 requires verified,
   hosted change history and contemporaneous, tamper-resistant source provenance
-  attestations. Releases do not yet produce signed source provenance
-  attestations; adoption is deferred pending tooling maturity and upstream
-  ecosystem support.</li>
+  attestations. The hosted-history half is met — all source lives in GitHub and
+  every dependency is referenced by an immutable commit SHA, the same evidence
+  as Source L1 — but releases do not yet emit signed source provenance
+  attestations. This is a dated <strong>accepted risk</strong> (accepted 2026-11-21, review
+  2027-04-30): the named mechanism is release-time source provenance emitted
+  with <code>actions/attest-build-provenance</code> at source-ref granularity (an in-toto
+  statement whose <code>source</code> field records the repository, ref and commit SHA of
+  the release) from the shared release workflow — the same mechanism the
+  <a href="#slsa-build-track">Build track</a> targets. The deferral lifts when every
+  fleet release carries a source provenance attestation verifiable back to the
+  recorded commit SHA and an audit check can confirm it mechanically; until
+  then this entry is re-dated at each review and tracked in the
+  <a href="#audit">Audit</a> table.</li>
 <li><strong>Source L3 (continuous technical controls):</strong> not met — branch protection
   with <code>enforce_admins: true</code> is configured to enforce required status checks
   on every commit to <code>main</code>, but it is <strong>configured, not continuously
@@ -4440,6 +4450,10 @@ dashboard-watching:</p>
 <tr>
 <td>SLSA Build provenance</td>
 <td>Image-shipping repos: the published image index carries BuildKit provenance (<code>docker buildx imagetools inspect ghcr.io/&lt;owner&gt;/&lt;repo&gt;@&lt;digest&gt; --format '{{ json .Provenance }}'</code> is non-empty) — Build L1 on either runner class. Once <code>docker-release.yml</code> signs it, the deployment system verifies before rollout: public-repo (GitHub-hosted) images with <code>gh attestation verify oci://ghcr.io/&lt;owner&gt;/&lt;repo&gt;@&lt;digest&gt; --owner &lt;owner&gt; --deny-self-hosted-runners</code> (Build L3); private-repo (self-hosted) images — which cannot use GitHub attestations on the free plan — with keyless cosign pinned to the reusable workflow identity, once the pinned cosign version is confirmed to accept these flags: <code>cosign verify-attestation --type slsaprovenance1 --certificate-identity https://github.com/&lt;workflows-owner&gt;/robotsix-github-workflows/.github/workflows/docker-release.yml@&lt;pinned ref&gt; --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-github-workflow-repository &lt;owner&gt;/&lt;repo&gt; ghcr.io/&lt;owner&gt;/&lt;repo&gt;@&lt;digest&gt;</code> (at most Build L2; self-hosted, keyless-signed provenance is a dated accepted risk, accepted 2026-10-29, re-stated 2026-10-30, re-stated 2027-01-31, review 2027-04-30, until the runner is ephemeral/JIT and isolated per job). Signing and verification are a dated accepted risk until then (re-stated 2027-01-31, review 2027-04-30) — per <a href="#slsa-build-track">SLSA Build Track</a></td>
+</tr>
+<tr>
+<td>SLSA Source L2 (dated accepted risk)</td>
+<td>Re-dated at each review (review 2027-04-30) or resolved by shipping release-time source provenance attestations — <code>actions/attest-build-provenance</code> at source-ref granularity (in-toto statement <code>source</code> field recording the repository and commit SHA) from the shared release workflow — an audit pass reports the current review date or the shipped, verified attestation</td>
 </tr>
 <tr>
 <td>Deployment-system self-update</td>

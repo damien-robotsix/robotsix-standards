@@ -799,9 +799,19 @@ fleet's posture against each Source level:
   every dependency is referenced by an immutable commit SHA.
 - **Source L2 (history & provenance):** gap — SLSA Source L2 requires verified,
   hosted change history and contemporaneous, tamper-resistant source provenance
-  attestations. Releases do not yet produce signed source provenance
-  attestations; adoption is deferred pending tooling maturity and upstream
-  ecosystem support.
+  attestations. The hosted-history half is met — all source lives in GitHub and
+  every dependency is referenced by an immutable commit SHA, the same evidence
+  as Source L1 — but releases do not yet emit signed source provenance
+  attestations. This is a dated **accepted risk** (accepted 2026-11-21, review
+  2027-04-30): the named mechanism is release-time source provenance emitted
+  with `actions/attest-build-provenance` at source-ref granularity (an in-toto
+  statement whose `source` field records the repository, ref and commit SHA of
+  the release) from the shared release workflow — the same mechanism the
+  [Build track](#slsa-build-track) targets. The deferral lifts when every
+  fleet release carries a source provenance attestation verifiable back to the
+  recorded commit SHA and an audit check can confirm it mechanically; until
+  then this entry is re-dated at each review and tracked in the
+  [Audit](#audit) table.
 - **Source L3 (continuous technical controls):** not met — branch protection
   with `enforce_admins: true` is configured to enforce required status checks
   on every commit to `main`, but it is **configured, not continuously
@@ -853,6 +863,7 @@ dashboard-watching:
 | CVE audit* | `uv audit --preview-features audit-command` at the pinned uv version / `pip-audit` passes in CI |
 | Distribution / registry | No publish to a public package index and no public-registry credentials, per [distribution & packaging rules 4–5](distribution-packaging.md#enforcement). Verified by the `public-registry-check` job (`scripts/check-public-registry.py` in `baseline-check.yml`), which finds no `registry.npmjs.org` / `upload.pypi.org` / `pypi.org/legacy` endpoint, no `npm publish` / `twine upload` / `uv publish` without an approved internal registry, and no `NPM_TOKEN` / `PYPI_TOKEN` secret in workflows, `package.json` `publishConfig`, `.npmrc` or `pyproject.toml` — warning-first, blocking from 2027-01-31 |
 | SLSA Build provenance | Image-shipping repos: the published image index carries BuildKit provenance (`docker buildx imagetools inspect ghcr.io/<owner>/<repo>@<digest> --format '{{ json .Provenance }}'` is non-empty) — Build L1 on either runner class. Once `docker-release.yml` signs it, the deployment system verifies before rollout: public-repo (GitHub-hosted) images with `gh attestation verify oci://ghcr.io/<owner>/<repo>@<digest> --owner <owner> --deny-self-hosted-runners` (Build L3); private-repo (self-hosted) images — which cannot use GitHub attestations on the free plan — with keyless cosign pinned to the reusable workflow identity, once the pinned cosign version is confirmed to accept these flags: `cosign verify-attestation --type slsaprovenance1 --certificate-identity https://github.com/<workflows-owner>/robotsix-github-workflows/.github/workflows/docker-release.yml@<pinned ref> --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-github-workflow-repository <owner>/<repo> ghcr.io/<owner>/<repo>@<digest>` (at most Build L2; self-hosted, keyless-signed provenance is a dated accepted risk, accepted 2026-10-29, re-stated 2026-10-30, re-stated 2027-01-31, review 2027-04-30, until the runner is ephemeral/JIT and isolated per job). Signing and verification are a dated accepted risk until then (re-stated 2027-01-31, review 2027-04-30) — per [SLSA Build Track](#slsa-build-track) |
+| SLSA Source L2 (dated accepted risk) | Re-dated at each review (review 2027-04-30) or resolved by shipping release-time source provenance attestations — `actions/attest-build-provenance` at source-ref granularity (in-toto statement `source` field recording the repository and commit SHA) from the shared release workflow — an audit pass reports the current review date or the shipped, verified attestation |
 | Deployment-system self-update | central-deploy's self-update path verifies the new image digest's provenance before the swap and deploys that digest, waits a cooldown or an operator, and runs a digest-pinned, maintained updater image bumped by Dependabot/Renovate — per [deployment system — Self-update path](deployment-system.md#self-update-path). Not met today (one-shot, tag-pinned `containrrr/watchtower:1.7.1`, archived upstream 2025-12-17): a dated accepted risk, accepted 2026-10-31, re-stated 2027-01-31, review 2027-04-30 |
 | Container image scan | Trivy PR-scan and publish workflows present and passing (image-shipping repos only) |
 | Vulnerability disclosure | `SECURITY.md` present at repo root with contact method, response-time expectation, and coordinated-disclosure statement — fail-closed: `security-md-check` in `baseline-check.yml` fails CI (exit 1) when it is missing or incomplete |

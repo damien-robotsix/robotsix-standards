@@ -18,6 +18,18 @@ scripts, not a public API.
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import yaml  # type: ignore[import-untyped]
+
+
+def load_nav(mkdocs_yml: Path) -> list[object]:
+    """Load the top-level ``nav`` list from an mkdocs.yml config file."""
+    with mkdocs_yml.open() as fh:
+        config = yaml.safe_load(fh)
+    nav: list[object] = config.get("nav", [])
+    return nav
+
 
 def extract_nav_pages(nav: list[object]) -> list[str]:
     """Return every page filename referenced anywhere in the *nav* (recursive).
@@ -38,3 +50,26 @@ def extract_nav_pages(nav: list[object]) -> list[str]:
                 elif isinstance(value, list):
                     pages.extend(extract_nav_pages(value))
     return pages
+
+
+def extract_section_pages(nav: list[object], section_name: str) -> list[str]:
+    """Return page filenames (e.g. 'docstrings.md') under the top-level *section_name*.
+
+    Unlike :func:`extract_nav_pages`, which walks the whole nav to arbitrary
+    depth, this filters to the pages beneath a single named top-level section
+    — the shape the TOC-sync gate checks section-by-section against
+    README.md/docs/index.md. It lives here with the recursive walker so both
+    nav-parsing helpers stay in one module and cannot drift.
+    """
+    for item in nav:
+        if not isinstance(item, dict):
+            continue
+        for key, value in item.items():
+            if key != section_name:
+                continue
+            if isinstance(value, list):
+                return [next(iter(sub.values())) for sub in value]
+            if isinstance(value, str):
+                return [value]
+            break
+    return []

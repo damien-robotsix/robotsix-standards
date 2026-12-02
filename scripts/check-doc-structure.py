@@ -32,9 +32,7 @@ import re
 import sys
 from pathlib import Path
 
-import yaml  # type: ignore[import-untyped]
-
-from _docs_utils import extract_nav_pages
+from _docs_utils import extract_nav_pages, load_nav
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -87,10 +85,7 @@ def main() -> int:
       0 — all checked pages state a failure mode
       1 — one or more pages are missing a failure-mode statement
     """
-    with MKDOCS_YML.open() as fh:
-        config = yaml.safe_load(fh)
-
-    nav: list[object] = config.get("nav", [])
+    nav = load_nav(MKDOCS_YML)
     pages = sorted(set(extract_nav_pages(nav)))
 
     checked = 0

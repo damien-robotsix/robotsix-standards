@@ -99,25 +99,27 @@ def _point_at(tmp_path, check_toc_sync, monkeypatch, *, readme=README_MD, index=
 
 
 # ---------------------------------------------------------------------------
-# extract_pages / missing_pages / extract_nav_pages
+# extract_section_pages / missing_pages / extract_nav_pages
 # ---------------------------------------------------------------------------
 
 
-def test_extract_pages_list_section(check_toc_sync):
+def test_extract_section_pages_list_section(check_toc_sync):
     nav = yaml.safe_load(NAV_YAML)["nav"]
-    assert check_toc_sync.extract_pages(nav, "Every repo") == [
+    assert check_toc_sync.extract_section_pages(nav, "Every repo") == [
         "repo-baseline.md",
         "pytest.md",
     ]
 
 
-def test_extract_pages_string_section(check_toc_sync):
-    assert check_toc_sync.extract_pages([{"Meta": "meta.md"}], "Meta") == ["meta.md"]
+def test_extract_section_pages_string_section(check_toc_sync):
+    assert check_toc_sync.extract_section_pages(
+        [{"Meta": "meta.md"}], "Meta"
+    ) == ["meta.md"]
 
 
-def test_extract_pages_absent_section(check_toc_sync):
+def test_extract_section_pages_absent_section(check_toc_sync):
     nav = yaml.safe_load(NAV_YAML)["nav"]
-    assert check_toc_sync.extract_pages(nav, "Does not exist") == []
+    assert check_toc_sync.extract_section_pages(nav, "Does not exist") == []
 
 
 def test_missing_pages_finds_absent(tmp_path, check_toc_sync):

@@ -15,9 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-import yaml  # type: ignore[import-untyped]
-
-from _docs_utils import extract_nav_pages
+from _docs_utils import extract_nav_pages, extract_section_pages, load_nav
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -64,22 +62,6 @@ _INDEX_MARKERS = [
     "### The deployment system",
     "### Meta",
 ]
-
-
-def extract_pages(nav: list[object], section_name: str) -> list[str]:
-    """Return page filenames (e.g. 'docstrings.md') listed under *section_name*."""
-    for item in nav:
-        if not isinstance(item, dict):
-            continue
-        for key, value in item.items():
-            if key != section_name:
-                continue
-            if isinstance(value, list):
-                return [next(iter(sub.values())) for sub in value]
-            if isinstance(value, str):
-                return [value]
-            break
-    return []
 
 
 def missing_pages(pages: list[str], filepath: Path) -> list[str]:
@@ -131,15 +113,12 @@ def main() -> int:
       0 — all TOC entries are synchronized
       1 — missing or orphaned entries were found
     """
-    with MKDOCS_YML.open() as fh:
-        config = yaml.safe_load(fh)
-
-    nav: list[object] = config.get("nav", [])
+    nav = load_nav(MKDOCS_YML)
 
     all_missing: list[tuple[str, str, str]] = []
 
     for section in SECTIONS_TO_CHECK:
-        pages = extract_pages(nav, section)
+        pages = extract_section_pages(nav, section)
         if not pages:
             print(
                 f"WARNING: section '{section}' not found or has no pages "

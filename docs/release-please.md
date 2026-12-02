@@ -68,18 +68,9 @@ Every repo carries two config files at its root:
 
 ### `release-please-config.json`
 
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "release-type": "python",
-  "changelog-path": "CHANGELOG.md",
-  "include-v-in-tag": true,
-  "bump-minor-pre-major": true,
-  "packages": {
-    ".": {}
-  }
-}
-```
+> **Canonical file:**
+> [`release-please-config.json`](https://github.com/damien-robotsix/robotsix-standards/blob/main/release-please-config.json)
+> at the repo root. This page is a pointer, not a copy.
 
 - **`release-type`** — `"python"`. Release-please reads the static
   `[project].version` from `pyproject.toml`, bumps it according to the
@@ -100,16 +91,14 @@ Every repo carries two config files at its root:
 
 ### `.release-please-manifest.json`
 
-```json
-{
-  ".": "0.1.0"
-}
-```
+> **Canonical file:**
+> [`.release-please-manifest.json`](https://github.com/damien-robotsix/robotsix-standards/blob/main/.release-please-manifest.json)
+> at the repo root. This page is a pointer, not a copy.
 
-The manifest records the last released version for each package. Release-please
-reads it on startup to know where the previous release left off; it updates
-the manifest automatically when a release PR is merged. The initial value is
-the current version in `pyproject.toml`.
+The manifest records the last released version for each package, mirroring
+`[project].version`. Release-please reads it on startup to know where the
+previous release left off; it updates the manifest automatically when a release
+PR is merged. The initial value is the current version in `pyproject.toml`.
 
 ## How it works
 
@@ -135,58 +124,18 @@ the tag and release when the release PR is merged).
 
 The mechanism lives in the fleet's shared reusable workflow; every repo wires
 a caller stub in `.github/workflows/release-please.yml` that decides only
-*when* it runs:
+*when* it runs. The caller template lives in the
+[robotsix-github-workflows](https://github.com/damien-robotsix/robotsix-github-workflows)
+README — standards pages deliberately do not embed workflow YAML, so the
+template versions with the workflow it calls and cannot drift from it.
 
-```yaml
-name: release-please
-
-# Fleet-wide release automation per robotsix-standards release-please.md.
-# Opens/updates a release PR on every push to main; creates the tag and
-# GitHub Release when that release PR is merged.
-#
-# The mechanism — minting the App token, running release-please, syncing
-# uv.lock — lives in the shared workflow so a fix lands once for the fleet.
-# What stays here is what only this repo can decide: when to run.
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    types:
-      - closed
-    branches:
-      - main
-  workflow_dispatch:
-
-# Serialise releases per branch. Deliberately NOT cancel-in-progress: a cancel
-# between pushing the release commit and creating the tag would leave the repo
-# half-released.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref_name }}
-  cancel-in-progress: false
-
-# Job-scoped below, not here.
-permissions: {}
-
-jobs:
-  release-please:
-    name: Release Please
-    # Only act on a push, or on the merge of release-please's own release PR.
-    if: |
-      github.event_name == 'push' ||
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' &&
-       github.event.pull_request.merged == true &&
-       github.event.pull_request.head.ref == 'release-please--branches--main')
-    permissions:
-      contents: write       # create the release commit, tag and GitHub Release
-      pull-requests: write  # open and update the release PR
-    uses: damien-robotsix/robotsix-github-workflows/.github/workflows/release-please.yml@<COMMIT_SHA>  # main
-    with:
-      app-id: ${{ vars.RELEASE_APP_ID }}
-    secrets:
-      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-```
+The caller runs the shared workflow on **push** to the default branch (to
+open/update the release PR) and **`pull_request` closed** on the default branch
+(to create the tag and GitHub Release when the release PR is merged), plus
+`workflow_dispatch` for manual runs. It serialises releases per branch with a
+`concurrency` block — deliberately **not** `cancel-in-progress`, because a
+cancel between pushing the release commit and creating the tag would leave the
+repo half-released.
 
 > **The token must not be `GITHUB_TOKEN`.** GitHub deliberately suppresses
 > workflow runs for events created by `GITHUB_TOKEN`, to prevent recursion. A
@@ -664,8 +613,9 @@ requires = ["hatchling"]
 
 Create two files at the repo root:
 
-**`release-please-config.json`** — copy from the [Configuration](#configuration)
-section above.
+**`release-please-config.json`** — copy from the canonical
+[`release-please-config.json`](https://github.com/damien-robotsix/robotsix-standards/blob/main/release-please-config.json)
+at the repo root.
 
 **`.release-please-manifest.json`** — set the initial version to the current
 `[project].version` (see step 7 for how to pick it):
@@ -684,8 +634,9 @@ Register both paths in `docs/modules.yaml` under the appropriate module's
 
 ### 6. Add the release-please workflow
 
-Copy the caller stub from the [Workflow file](#workflow-file) section into
-`.github/workflows/release-please.yml`. Pin the shared workflow to a commit
+Copy the caller stub from the
+[robotsix-github-workflows README](https://github.com/damien-robotsix/robotsix-github-workflows)
+into `.github/workflows/release-please.yml`. Pin the shared workflow to a commit
 SHA on its default branch — resolve it with:
 
 ```bash

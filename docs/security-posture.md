@@ -596,13 +596,13 @@ dependency vulnerability audit on every CI run.
 
 ## SLSA Build Track
 
-The [SLSA v1.x Build track](https://slsa.dev/spec/v1.0/levels#build-track)
+The [SLSA v1.2 Build track](https://slsa.dev/spec/v1.2/build-track-basics)
 applies to the artifacts the fleet releases — the container images published by
 the shared `docker-release.yml` reusable workflow (see
 [Docker build & release](docker-standard.md#publish-one-reusable-workflow-the-single-method)).
 Build levels are cumulative, and producing provenance is only half the control:
 SLSA makes **verifying** it a separate consumer duty
-([Verifying artifacts](https://slsa.dev/spec/v1.0/verifying-artifacts)). The
+([Verifying artifacts](https://slsa.dev/spec/v1.2/verifying-artifacts)). The
 fleet's posture against each Build level.
 
 The reachable Build level depends on the **runner class** the build runs on.

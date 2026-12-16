@@ -193,7 +193,7 @@ CI.
 > public PyPI, merges on review alone — and the first sign of the breach is the
 > package appearing on the public index under the org's name, after which it
 > cannot be fully retracted (mirrors and caches keep it). Alignment:
-> [SLSA v1.0 Build track](https://slsa.dev/spec/v1.0/levels) (controlled
+> [SLSA v1.2 Build track](https://slsa.dev/spec/v1.2/build-track-basics) (controlled
 > distribution), [OWASP Top 10:2025](https://owasp.org/Top10/2025/)
 > [A03:2025 Software Supply Chain Failures](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/)
 > (dependency confusion, credential-theft publishing) and

@@ -596,7 +596,7 @@ dependency vulnerability audit on every CI run.
 
 ## SLSA Build Track
 
-The [SLSA v1.2 Build track](https://slsa.dev/spec/v1.2/build-track-basics)
+The [SLSA v1.2 Build track](https://slsa.dev/spec/v1.2/build-requirements)
 applies to the artifacts the fleet releases — the container images published by
 the shared `docker-release.yml` reusable workflow (see
 [Docker build & release](docker-standard.md#publish-one-reusable-workflow-the-single-method)).

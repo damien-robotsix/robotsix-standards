@@ -32,32 +32,9 @@ v41.63.0.
 
 Every Python repo must include a `renovate.json` at the repo root:
 
-```json
-{
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "packageRules": [
-    {
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "non-major dependencies",
-      "automerge": true,
-      "minimumReleaseAge": "3 days",
-      "internalChecksFilter": "strict"
-    },
-    {
-      "matchSourceUrls": ["https://github.com/damien-robotsix/**"],
-      "minimumReleaseAge": null
-    }
-  ],
-  "vulnerabilityAlerts": {
-    "minimumReleaseAge": null
-  },
-  "lockFileMaintenance": {
-    "enabled": true,
-    "schedule": ["before 5am on monday"]
-  }
-}
-```
+> **Canonical file:**
+> [`renovate.json`](https://github.com/damien-robotsix/robotsix-standards/blob/main/renovate.json)
+> at the repo root. This page is a pointer, not a copy.
 
 - `"extends": ["config:recommended"]` — Renovate's curated defaults (labels,
   onboarding PR, rate-limiting).

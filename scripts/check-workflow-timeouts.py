@@ -47,6 +47,7 @@ import datetime as _dt
 import re
 import sys
 
+from _rollout_utils import BLOCKING_FROM, rollout_level
 from _workflow_utils import WORKFLOWS_DIR, iter_workflow_files, read_workflow
 
 _TIMEOUT_RE = re.compile(r"^\s*timeout-minutes:\s*(\d+)\s*(#.*)?$")
@@ -55,7 +56,6 @@ DEFAULT_CAP = 30
 RELEASE_CAP = 60
 RELEASE_JOB_RE = re.compile(r"release|publish|docs|sbom|deploy", re.IGNORECASE)
 ALLOWLIST_NAME = ".workflow-timeout-allowlist"
-BLOCKING_FROM = _dt.date(2027, 1, 31)
 
 
 def cap_for(job_name: str) -> int:
@@ -245,8 +245,8 @@ def main(today: _dt.date | None = None) -> int:
         print("No .github/workflows/ directory — nothing to check.")
         return 0
 
-    today = today or _dt.date.today()
-    blocking = today >= BLOCKING_FROM
+    level = rollout_level(today)
+    blocking = level == "error"
     # The allowlist lives at the repo root, two levels above .github/workflows.
     allow_file = WORKFLOWS_DIR.parent.parent / ALLOWLIST_NAME
     allow = parse_allowlist(allow_file.read_text()) if allow_file.is_file() else {}
@@ -270,7 +270,6 @@ def main(today: _dt.date | None = None) -> int:
             if finding:
                 cap_findings.append(finding)
 
-    level = "error" if blocking else "warning"
     for finding in cap_findings:
         print(f"::{level}::{finding}")
     if cap_findings and not blocking:

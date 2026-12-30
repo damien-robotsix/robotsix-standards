@@ -44,9 +44,10 @@ import fnmatch
 import sys
 from pathlib import Path
 
+from _rollout_utils import BLOCKING_FROM, rollout_level
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GITIGNORE = REPO_ROOT / ".gitignore"
-BLOCKING_FROM = _dt.date(2027, 1, 31)
 
 # Each requirement is (human label, a representative filename of that
 # credential class).  A requirement is satisfied when at least one positive
@@ -115,9 +116,8 @@ def missing_requirements(text: str) -> list[str]:
 
 
 def main(today: _dt.date | None = None) -> int:
-    today = today or _dt.date.today()
-    blocking = today >= BLOCKING_FROM
-    level = "error" if blocking else "warning"
+    level = rollout_level(today)
+    blocking = level == "error"
 
     if not GITIGNORE.is_file():
         print(

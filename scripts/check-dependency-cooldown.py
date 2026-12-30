@@ -45,6 +45,8 @@ from pathlib import Path
 
 import yaml  # type: ignore[import-untyped]
 
+from _rollout_utils import BLOCKING_FROM, rollout_level
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RENOVATE = REPO_ROOT / "renovate.json"
 DEPENDABOT_CANDIDATES = (
@@ -52,7 +54,6 @@ DEPENDABOT_CANDIDATES = (
     REPO_ROOT / ".github" / "dependabot.yaml",
 )
 ALLOWLIST = REPO_ROOT / ".dependency-cooldown-allowlist"
-BLOCKING_FROM = _dt.date(2027, 1, 31)
 MIN_DAYS = 3
 # Ecosystems excluded from auto-merge (docs/dependabot-auto-merge.md): a human
 # reviews every PR, so the cooldown is recommended there but not required.
@@ -171,9 +172,8 @@ def collect_problems() -> list[str]:
 
 
 def main(today: _dt.date | None = None) -> int:
-    today = today or _dt.date.today()
-    blocking = today >= BLOCKING_FROM
-    level = "error" if blocking else "warning"
+    level = rollout_level(today)
+    blocking = level == "error"
 
     problems = collect_problems()
     if not problems:

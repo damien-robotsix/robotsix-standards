@@ -51,9 +51,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from _rollout_utils import BLOCKING_FROM, rollout_level
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ALLOWLIST_NAME = ".public-registry-allowlist"
-BLOCKING_FROM = _dt.date(2027, 1, 31)
 
 # Org-internal registries a publish may target (Platform Owner approval
 # required to extend).
@@ -300,9 +301,8 @@ def scan(root: Path, paths: list[str] | None = None) -> list[Finding]:
 
 def main(argv: list[str] | None = None, today: _dt.date | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    today = today or _dt.date.today()
-    blocking = today >= BLOCKING_FROM
-    level = "error" if blocking else "warning"
+    level = rollout_level(today)
+    blocking = level == "error"
     findings = scan(REPO_ROOT, args)
     for f in findings:
         print(

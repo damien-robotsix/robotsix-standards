@@ -48,11 +48,12 @@ import re
 import sys
 from pathlib import Path
 
+from _rollout_utils import BLOCKING_FROM, rollout_level
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PATTERNS_FILE = REPO_ROOT / ".secrets-patterns-excluded"
 PRECOMMIT = REPO_ROOT / ".pre-commit-config.yaml"
 BASELINE = REPO_ROOT / ".secrets.baseline"
-BLOCKING_FROM = _dt.date(2027, 1, 31)
 
 # The committed baseline carries a single pinned timestamp instead of a
 # wall-clock time so a no-op regeneration is byte-identical (detect-secrets
@@ -142,9 +143,8 @@ def baseline_violations(baseline_text: str) -> list[str]:
 
 
 def main(today: _dt.date | None = None) -> int:
-    today = today or _dt.date.today()
-    blocking = today >= BLOCKING_FROM
-    level = "error" if blocking else "warning"
+    level = rollout_level(today)
+    blocking = level == "error"
     ok = True
 
     if not PATTERNS_FILE.is_file():
